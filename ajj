@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJJ Market Hub | Exclusive Direct-from-Owner Gaming Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif']
+                    },
+                    colors: {
+                        surface: '#0f1117',
+                        card: '#181b24',
+                        elevated: '#202430'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #0f1117;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-header {
+            background: rgba(15, 17, 23, 0.88);
+            backdrop-filter: blur(14px);
+        }
+        .listing-card {
+            background: linear-gradient(180deg, #1b1f2b 0%, #151821 100%);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .listing-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(245, 158, 11, 0.45);
+            box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.65);
+        }
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #12151d;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2b3040;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3d445a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0f1117] text-gray-100 antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2.5 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="glass-header sticky top-0 z-40 border-b border-gray-800/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-gray-950 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-bolt text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-xl sm:text-2xl tracking-wide text-white leading-none">
+                        AJJ <span class="text-amber-500">MARKET HUB</span>
+                    </h1>
+                    <p class="text-[11px] text-gray-400 tracking-wider uppercase mt-0.5 hidden sm:block">Official Owner Storefront</p>
+                </div>
+            </div>
+
+            <!-- Center Nav Links -->
+            <nav class="flex items-center gap-1.5 sm:gap-2">
+                <button id="nav-store-btn" onclick="switchView('store')" class="px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-amber-500/20 text-amber-300 border-amber-500/40">
+                    <i class="fa-solid fa-store mr-1.5"></i>Store
+                </button>
+                <button id="nav-my-orders-btn" onclick="switchView('my-orders')" class="hidden px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-gray-300 hover:text-white hover:bg-gray-800/70 transition">
+                    <i class="fa-solid fa-receipt mr-1.5"></i>Orders
+                </button>
+                <button id="nav-admin-btn" onclick="switchView('admin')" class="hidden relative px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-gray-300 hover:text-white hover:bg-gray-800/70 transition">
+                    <i class="fa-solid fa-crown mr-1.5 text-amber-400"></i>Admin Panel
+                    <span id="admin-inbox-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0f1117]"></span>
+                </button>
+            </nav>
+
+            <!-- Right Role & Auth Controls -->
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="role-badge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-800 text-gray-300 border border-gray-700">
+                    <i class="fa-solid fa-user-shield text-amber-400 text-[11px]"></i>
+                    <span id="role-label">Guest Buyer</span>
+                </span>
+
+                <button id="admin-unlock-btn" onclick="openAdminPasswordModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition">
+                    <i class="fa-solid fa-key"></i>
+                    <span id="admin-unlock-label">Admin Login</span>
+                </button>
+
+                <span id="user-summary" class="hidden lg:inline-block text-xs text-gray-400 max-w-[140px] truncate"></span>
+
+                <button id="login-btn" onclick="openAuthModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">
+                    Sign In
+                </button>
+                <button id="logout-btn" onclick="handleLogout()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 transition">
+                    Log Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- STOREFRONT VIEW -->
+        <section id="view-store" class="space-y-6">
+            <!-- Owner Unlocked Banner -->
+            <div id="owner-welcome-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-emerald-500/10 border border-amber-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-amber-200">Owner Mode Active — AJJ Market Hub</p>
+                        <p class="text-xs text-gray-300">Only you can add/edit listings, manage stock, and respond to buyer orders.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="switchView('admin')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-gray-950 transition">
+                        Open Admin Panel
+                    </button>
+                    <button onclick="lockAdminSession()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 transition">
+                        Lock Admin
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1b2030] via-[#151924] to-[#11141d] border border-gray-800 p-6 sm:p-8 shadow-2xl">
+                <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+                <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="max-w-2xl space-y-2.5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            Direct Sole-Owner Fulfillment · Auto Admin Dispatch
+                        </div>
+                        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
+                            Buy Verified Gaming Accounts, Currency &amp; Rare Items Safely
+                        </h2>
+                        <p class="text-gray-400 text-sm sm:text-base">
+                            Every listing on AJJ Market Hub is stocked and delivered exclusively by the platform Owner. Purchasing automatically opens a priority dispatch chat with the Admin.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 shrink-0">
+                        <div class="rounded-2xl bg-[#0f1117]/80 border border-gray-800 p-3.5 text-center">
+                            <p id="stat-listings-count" class="font-display text-xl sm:text-2xl font-bold text-amber-400">0</p>
+                            <p class="text-[11px] text-gray-400 mt-0.5">Live Stock</p>
+                        </div>
+                        <div class="rounded-2xl bg-[#0f1117]/80 border border-gray-800 p-3.5 text-center">
+                            <p class="font-display text-xl sm:text-2xl font-bold text-emerald-400">100%</p>
+                            <p class="text-[11px] text-gray-400 mt-0.5">Owner Direct</p>
+                        </div>
+                        <div class="rounded-2xl bg-[#0f1117]/80 border border-gray-800 p-3.5 text-center">
+                            <p class="font-display text-xl sm:text-2xl font-bold text-purple-400">24/7</p>
+                            <p class="text-[11px] text-gray-400 mt-0.5">Auto Alert</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#151822] border border-gray-800/90 rounded-2xl p-4">
+                <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+                    <button data-cat="All" onclick="setCategory('All')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-gray-950 whitespace-nowrap transition">All Items</button>
+                    <button data-cat="Accounts" onclick="setCategory('Accounts')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-800/80 hover:bg-gray-800 text-gray-300 whitespace-nowrap transition">Accounts</button>
+                    <button data-cat="Currency" onclick="setCategory('Currency')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-800/80 hover:bg-gray-800 text-gray-300 whitespace-nowrap transition">Currency</button>
+                    <button data-cat="Items" onclick="setCategory('Items')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-800/80 hover:bg-gray-800 text-gray-300 whitespace-nowrap transition">Rare Items</button>
+                    <button data-cat="Boosting" onclick="setCategory('Boosting')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-800/80 hover:bg-gray-800 text-gray-300 whitespace-nowrap transition">Boosting</button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <div class="relative flex-1 sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-xs"></i>
+                        <input id="search-input" oninput="renderListings()" type="text" placeholder="Search game, item, account..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0f1117] border border-gray-800 focus:border-amber-500 focus:outline-none text-xs sm:text-sm text-white placeholder-gray-500">
+                    </div>
+                    <select id="sort-select" onchange="renderListings()" class="px-3 py-2 rounded-xl bg-[#0f1117] border border-gray-800 focus:border-amber-500 focus:outline-none text-xs sm:text-sm text-gray-200">
+                        <option value="newest">Newest First</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Listings Grid -->
+            <div id="listings-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- BUYER ORDERS & CHAT VIEW -->
+        <section id="view-my-orders" class="hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-white">My Orders &amp; Admin Dispatch Chat</h2>
+                    <p class="text-xs sm:text-sm text-gray-400">Track delivery status and chat directly with the AJJ Market Hub Owner.</p>
+                </div>
+                <button onclick="switchView('store')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 transition">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i>Back to Store
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[520px]">
+                <div class="lg:col-span-5 bg-[#151822] border border-gray-800 rounded-2xl p-4 flex flex-col">
+                    <h3 class="font-display font-bold text-sm uppercase tracking-wider text-gray-400 mb-3">Your Orders</h3>
+                    <div id="buyer-orders-list" class="space-y-2.5 overflow-y-auto flex-1 pr-1"></div>
+                </div>
+
+                <div class="lg:col-span-7 bg-[#151822] border border-gray-800 rounded-2xl flex flex-col overflow-hidden">
+                    <div id="buyer-chat-header" class="p-4 border-b border-gray-800 bg-[#181c28] flex items-center justify-between">
+                        <span class="text-sm text-gray-400">Select an order to view messages</span>
+                    </div>
+                    <div id="buyer-chat-messages" class="flex-1 p-4 space-y-3 overflow-y-auto max-h-[380px] bg-[#10131b]">
+                        <p class="text-xs text-gray-500 text-center py-12">No conversation selected.</p>
+                    </div>
+                    <form id="buyer-chat-form" class="p-3.5 border-t border-gray-800 bg-[#181c28] flex items-center gap-2">
+                        <input id="buyer-chat-input" type="text" placeholder="Message AJJ Market Hub Owner..." disabled class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-gray-800 focus:border-amber-500 focus:outline-none text-sm text-white disabled:opacity-50">
+                        <button id="buyer-chat-send" type="submit" disabled class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-sm transition disabled:opacity-40">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- OWNER / ADMIN PANEL VIEW -->
+        <section id="view-admin" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#151822] border border-amber-500/30 rounded-2xl p-5">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">
+                        <i class="fa-solid fa-crown"></i> Sole Owner Control Center
+                    </div>
+                    <h2 class="font-display text-2xl font-bold text-white">AJJ Market Hub Admin Dashboard</h2>
+                    <p class="text-xs sm:text-sm text-gray-400">Publish items with pictures, manage stock, answer buyer orders, cancel, or flag disputes.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openAdminPasswordModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-amber-300 border border-gray-700 transition">
+                        <i class="fa-solid fa-shield-keyhole mr-1.5"></i>Change Password
+                    </button>
+                    <button onclick="lockAdminSession()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 transition">
+                        <i class="fa-solid fa-lock mr-1.5"></i>Lock Admin
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Live Order Inbox + Chat -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-[#151822] border border-gray-800 rounded-2xl p-4 flex flex-col max-h-[560px]">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display font-bold text-sm uppercase tracking-wider text-amber-400">
+                            <i class="fa-solid fa-inbox mr-1.5"></i>Incoming Orders Inbox
+                        </h3>
+                        <span id="admin-orders-count" class="text-xs px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-300 font-semibold">0</span>
+                    </div>
+                    <div id="admin-orders-list" class="space-y-2.5 overflow-y-auto flex-1 pr-1"></div>
+                </div>
+
+                <div class="lg:col-span-7 bg-[#151822] border border-gray-800 rounded-2xl flex flex-col overflow-hidden min-h-[480px] max-h-[560px]">
+                    <div id="admin-chat-header" class="p-4 border-b border-gray-800 bg-[#181c28] flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-sm text-gray-400">Select an incoming order to message buyer or manage status</span>
+                    </div>
+                    <div id="admin-chat-messages" class="flex-1 p-4 space-y-3 overflow-y-auto bg-[#10131b]">
+                        <p class="text-xs text-gray-500 text-center py-12">Automated order alerts appear here when buyers check out.</p>
+                    </div>
+                    <form id="admin-chat-form" class="p-3.5 border-t border-gray-800 bg-[#181c28] flex items-center gap-2">
+                        <input id="admin-chat-input" type="text" placeholder="Reply to buyer as AJJ Market Hub Owner..." disabled class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-gray-800 focus:border-amber-500 focus:outline-none text-sm text-white disabled:opacity-50">
+                        <button id="admin-chat-send" type="submit" disabled class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-sm transition disabled:opacity-40">
+                            <i class="fa-solid fa-paper-plane mr-1"></i>Send
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Create Listing + Inventory Management -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Create Listing Form -->
+                <div class="lg:col-span-5 bg-[#151822] border border-gray-800 rounded-2xl p-5">
+                    <h3 class="font-display font-bold text-lg text-white mb-4">
+                        <i class="fa-solid fa-plus-circle text-amber-400 mr-2"></i>Add New Listing
+                    </h3>
+                    <form id="create-listing-form" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">Listing Title *</label>
+                            <input id="listing-title" type="text" required placeholder="e.g. Immortal Account | 30+ Skins" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-gray-800 focus:border-amber-500 focus:outline-none text-sm text-white">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1">Game *</label>
+                                <input id="listing-game" type="text" required placeholder="e.g. Valorant" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-gray-800 focus:border-amber-500 focus:outline-none text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1">Category *</label>
+                                <select id="listing-category" class="w-full px-3 py-2.5 rounded-xl bg-[#0f1117] border border-gray-800 focus:border-amber-500 focus:outline-none text-sm text-white">
+                                    <option value="Accounts">Accounts</option>
+                                    <option value="Currency">Currency</option>
+                                    <option value="Items">Items</option>
+                                    <option value="Boosting">Boosting</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1">Price ($) *</label>
+                                <input id="listing-price" type="number" step="0.01" min="0.01" required placeholder="19.99" class="w-full px-3 py-2.5 rounded-xl bg-[#0f1117] border border-gray-800 focus:border-amber-500 focus:outline-none text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1">Stock *</label>
+                                <input id="listing-stock" type="number" min="0" required placeholder="5" class="w-full px-3 py-2.5 rounded-xl bg-[#0f1117] border border-gray-800 focus:border-amber-500 focus:outline-none text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1">Delivery</label>
+                                <input id="listing-delivery" type="text" value="Instant Delivery" class="w-full px-3 py-2.5 rounded-xl bg-[#0f1117] border border-gray-800 focus:border-amber-500 focus:outline-none text-sm text-white">
+                            </div>
+                        </div>
+
+                        <!-- Picture Upload or URL -->
+                        <div class="space-y-2 pt-1">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-semibold text-gray-400">Item Picture (Upload or Image URL)</label>
+                                <button type="button" onclick="clearListingImage()" class="text-[11px] text-amber-400 hover:underline">Clear Photo</button>
+                            </div>
+                            <input id="listing-image-file" type="file" accept="image/*" class="block w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-500/20 file:text-amber-300 hover:file:bg-amber-500/30 cursor-pointer">
+                            <input id="listing-image-url" type="url" placeholder="https://example.com/item-picture.jpg (optional)" class="w-full px-3.5 py-2 rounded-xl bg-[#0f1117] border border-gray-800 focus:border-amber-500 focus:outline-none text-xs text-white">
+                            <div id="listing-image-preview-wrap" class="hidden rounded-xl overflow-hidden border border-gray-800 bg-[#0f1117] p-2">
+                                <img id="listing-image-preview" src="" alt="Preview" class="w-full h-36 object-cover rounded-lg">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">Description</label>
+                            <textarea id="listing-description" rows="2" placeholder="Include account details, server region, or delivery instructions..." class="w-full px-3.5 py-2 rounded-xl bg-[#0f1117] border border-gray-800 focus:border-amber-500 focus:outline-none text-sm text-white"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-sm shadow-lg shadow-amber-500/15 transition">
+                            Publish Listing to Storefront
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Inventory List -->
+                <div class="lg:col-span-7 bg-[#151822] border border-gray-800 rounded-2xl p-5">
+                    <h3 class="font-display font-bold text-lg text-white mb-4">
+                        <i class="fa-solid fa-boxes-stacked text-emerald-400 mr-2"></i>Manage Store Inventory
+                    </h3>
+                    <div id="admin-inventory-list" class="space-y-3 max-h-[560px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800/80 bg-[#0c0e14] py-6 px-4 text-center text-xs text-gray-500">
+        <p class="font-semibold text-gray-400">AJJ Market Hub — Sole-Owner Digital Gaming Storefront</p>
+        <p class="mt-1">All orders trigger an instant dispatch message to the Owner inbox.</p>
+    </footer>
+
+    <!-- ADMIN PASSWORD LOGIN / SETUP MODAL -->
+    <div id="admin-password-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[#181b24] border border-gray-800 p-6 shadow-2xl">
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center justify-center mx-auto mb-3 text-xl">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <h3 id="admin-pw-modal-title" class="font-display text-2xl font-bold text-white">Owner / Admin Login</h3>
+                <p id="admin-pw-modal-desc" class="text-xs text-gray-400 mt-1">Enter your secret Admin Password to unlock store management &amp; live orders.</p>
+            </div>
+
+            <div id="admin-setup-hint" class="hidden mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-info mt-0.5 text-amber-400"></i>
+                <span><strong>First-Time Owner Setup:</strong> No Admin Password exists yet! Create your master Admin Password below to claim permanent ownership of AJJ Market Hub.</span>
+            </div>
+
+            <p id="admin-pw-error" class="hidden mb-3 text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2"></p>
+
+            <form id="admin-password-form" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Admin Password</label>
+                    <input id="admin-password-input" type="password" required minlength="4" placeholder="Enter Admin Password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-gray-700 focus:border-amber-500 focus:outline-none text-sm text-white">
+                </div>
+                <div id="admin-confirm-pw-wrap" class="hidden">
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Confirm Admin Password</label>
+                    <input id="admin-confirm-password-input" type="password" minlength="4" placeholder="Re-enter Admin Password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-gray-700 focus:border-amber-500 focus:outline-none text-sm text-white">
+                </div>
+                <div class="flex items-center gap-2.5 pt-2">
+                    <button type="button" onclick="closeAdminPasswordModal()" class="flex-1 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 text-xs font-bold transition">
+                        <span id="admin-pw-submit-label">Unlock Admin Panel</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BUYER AUTH MODAL -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[#181b24] border border-gray-800 p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-xl font-bold text-white">Buyer Account Sign In</h3>
+                <button onclick="closeAuthModal()" class="text-gray-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <p id="auth-error" class="hidden mb-3 text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2"></p>
+
+            <button id="google-signin-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-gray-100 text-gray-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 mb-4 transition">
+                <i class="fa-brands fa-google text-red-500"></i>
+                Continue with Google
+            </button>
+
+            <div class="relative my-4 text-center">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-800"></div></div>
+                <span class="relative bg-[#181b24] px-2.5 text-[11px] uppercase text-gray-500">or with email</span>
+            </div>
+
+            <form id="email-auth-form" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Email Address</label>
+                    <input id="auth-email" type="email" required placeholder="buyer@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-gray-700 focus:border-emerald-500 focus:outline-none text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Password</label>
+                    <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-gray-700 focus:border-emerald-500 focus:outline-none text-sm text-white">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-sm transition">
+                    Sign In / Create Buyer Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- BUYER CHECKOUT MODAL -->
+    <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[#181b24] border border-gray-800 p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-xl font-bold text-white">Instant Checkout</h3>
+                <button onclick="closeCheckoutModal()" class="text-gray-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="checkout-item-summary" class="rounded-xl bg-[#0f1117] border border-gray-800 p-3.5 mb-4"></div>
+
+            <form id="checkout-form" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Quantity</label>
+                    <input id="checkout-qty" type="number" min="1" value="1" required oninput="updateCheckoutTotal()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-gray-700 focus:border-amber-500 focus:outline-none text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Your In-Game ID / Username / Tag *</label>
+                    <input id="checkout-ingame-id" type="text" required placeholder="e.g. PlayerOne#NA1" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-gray-700 focus:border-amber-500 focus:outline-none text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Delivery Note for Owner (Optional)</label>
+                    <input id="checkout-note" type="text" placeholder="Server region, best time to trade, etc." class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-gray-700 focus:border-amber-500 focus:outline-none text-sm text-white">
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-gray-800">
+                    <span class="text-xs text-gray-400">Total Amount</span>
+                    <span id="checkout-total-price" class="font-display text-xl font-bold text-emerald-400">$0.00</span>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-sm transition">
+                    Confirm Order &amp; Notify Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- OWNER ORDER ACTION MODAL (CANCEL / DISPUTE) -->
+    <div id="order-action-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[#181b24] border border-gray-800 p-6 shadow-2xl">
+            <h3 id="order-action-title" class="font-display text-xl font-bold text-white mb-2">Update Order Status</h3>
+            <p id="order-action-desc" class="text-xs text-gray-400 mb-4"></p>
+
+            <form id="order-action-form" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Reason / Note for Buyer *</label>
+                    <textarea id="order-action-reason" rows="3" required placeholder="Explain the cancellation or dispute reason..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-gray-700 focus:border-amber-500 focus:outline-none text-sm text-white"></textarea>
+                </div>
+                <label id="restore-stock-wrap" class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+                    <input id="order-restore-stock" type="checkbox" checked class="rounded bg-[#0f1117] border-gray-600 text-amber-500 focus:ring-amber-500">
+                    Restore ordered quantity back to store inventory
+                </label>
+                <div class="flex items-center gap-2.5 pt-2">
+                    <button type="button" onclick="closeOrderActionModal()" class="flex-1 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold transition">
+                        Cancel
+                    </button>
+                    <button id="order-action-confirm-btn" type="submit" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-white text-xs font-bold transition">
+                        Confirm Action
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            collection,
+            addDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ajj-market-hub';
+        const firebaseConfigRaw = typeof __firebase_config !== 'undefined' ? __firebase_config : '';
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        const memoryState = {
+            config: { ownerUid: null, ownerEmail: null, ownerPasswordHash: null, updatedAt: Date.now() },
+            listings: [],
+            orders: [],
+            messages: []
+        };
+        const subscriberListeners = {
+            config: new Set(),
+            listings: new Set(),
+            orders: new Set(),
+            messages: new Set()
+        };
+        let useMemoryBackend = false;
+
+        function notifyLocalSubscribers(channel) {
+            subscriberListeners[channel]?.forEach((fn) => {
+                try { fn(); } catch (err) { console.error(err); }
+            });
+        }
+
+        const SAMPLE_LISTINGS = [
+            {
+                id: 'seed-1',
+                title: "Radiant Peak Account | 52 Premium Skins | Full Email Access",
+                game: "Valorant",
+                category: "Accounts",
+                price: 64.99,
+                stock: 2,
+                delivery: "Instant Delivery",
+                imageUrl: "https://placehold.co/640x360/181b24/f59e0b?text=VALORANT+ACCOUNT",
+                description: "NA/EU Ready. Includes Kuronami Vandal, Reaver Karambit, Champions Bundle. Original owner warranty.",
+                createdAt: Date.now() - 40000
+            },
+            {
+                id: 'seed-2',
+                title: "100M Old School Gold | Safe Face-to-Face Trade",
+                game: "Old School RuneScape",
+                category: "Currency",
+                price: 18.50,
+                stock: 25,
+                delivery: "15 Min Delivery",
+                imageUrl: "https://placehold.co/640x360/181b24/10b981?text=100M+OSRS+GOLD",
+                description: "Hand-farmed gold delivered directly in Grand Exchange W302. Zero ban risk, direct owner stock.",
+                createdAt: Date.now() - 30000
+            },
+            {
+                id: 'seed-3',
+                title: "★ Butterfly Knife | Doppler (Factory New) Phase 2",
+                game: "Counter-Strike 2",
+                category: "Items",
+                price: 149.00,
+                stock: 1,
+                delivery: "15 Min Delivery",
+                imageUrl: "https://placehold.co/640x360/181b24/f59e0b?text=CS2+KNIFE+FN",
+                description: "Clean 0.014 float value. Immediate Steam trade offer sent upon checkout confirmation.",
+                createdAt: Date.now() - 20000
+            },
+            {
+                id: 'seed-4',
+                title: "Mythic +20 Timed Key Carry | Full Loot Funnel",
+                game: "World of Warcraft",
+                category: "Boosting",
+                price: 24.00,
+                stock: 10,
+                delivery: "1 Hour Delivery",
+                imageUrl: "https://placehold.co/640x360/181b24/a855f7?text=WOW+MYTHIC+CARRY",
+                description: "Self-play carry with armor stack traders. Guaranteed vault slot & rating boost.",
+                createdAt: Date.now() - 10000
+            }
+        ];
+
+        let app = null, auth = null, db = null;
+        let currentUser = null;
+        let isOwner = false;
+        let adminPasswordUnlocked = false;
+        let ownerUid = null;
+        let ownerEmail = null;
+        let ownerPasswordHash = null;
+        let listings = [];
+        let orders = [];
+        let messages = [];
+        let activeCategory = 'All';
+        let activeBuyerOrderId = null;
+        let activeAdminOrderId = null;
+        let selectedCheckoutItem = null;
+        let pendingOrderAction = null;
+        let uploadedListingImageDataUrl = '';
+        let knownOrderIds = new Set();
+        let hasLoadedOrdersOnce = false;
+        let audioCtx = null;
+
+        function playOrderChime() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(660, now);
+                osc.frequency.setValueAtTime(880, now + 0.12);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.36);
+            } catch (_) {}
+        }
+
+        async function hashPassword(plainText) {
+            if (window.crypto && window.crypto.subtle) {
+                const encoder = new TextEncoder();
+                const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoder.encode(plainText));
+                return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, '0')).join('');
+            }
+            let h = 2166136261;
+            for (let i = 0; i < plainText.length; i++) {
+                h ^= plainText.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return 'fnv1a-' + (h >>> 0).toString(16);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const palette = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-red-950/95 border-red-500/50 text-red-200',
+                info: 'bg-[#181b24]/95 border-amber-500/40 text-gray-100'
+            };
+            const icon = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-red-400',
+                info: 'fa-bell text-amber-400'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl text-sm max-w-sm transition-all duration-300 ${palette[type] || palette.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icon[type] || icon.info} shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatTime(ts) {
+            if (!ts) return '';
+            const d = new Date(ts);
+            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' · ' + d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        }
+
+        function hasAdminPasswordConfigured() {
+            return Boolean(ownerPasswordHash && typeof ownerPasswordHash === 'string' && ownerPasswordHash.length > 0);
+        }
+
+        function getConfigDocRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'storeConfig', 'owner'); }
+        function getListingsColRef() { return collection(db, 'artifacts', appId, 'public', 'data', 'listings'); }
+        function getOrdersColRef() { return collection(db, 'artifacts', appId, 'public', 'data', 'orders'); }
+        function getMessagesColRef() { return collection(db, 'artifacts', appId, 'public', 'data', 'orderMessages'); }
+
+        async function saveStoreConfig(partial) {
+            memoryState.config = { ...memoryState.config, ...partial, updatedAt: Date.now() };
+            notifyLocalSubscribers('config');
+            if (!useMemoryBackend && db) {
+                try { await setDoc(getConfigDocRef(), memoryState.config, { merge: true }); } catch (_) {}
+            }
+        }
+
+        async function createListingRecord(listingObj) {
+            const id = 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+            memoryState.listings.push({ id, ...listingObj });
+            notifyLocalSubscribers('listings');
+            if (!useMemoryBackend && db) {
+                try { await addDoc(getListingsColRef(), listingObj); } catch (_) {}
+            }
+            return id;
+        }
+
+        async function updateListingRecord(listingId, patchObj) {
+            memoryState.listings = memoryState.listings.map((item) => item.id === listingId ? { ...item, ...patchObj } : item);
+            notifyLocalSubscribers('listings');
+            if (!useMemoryBackend && db && !listingId.startsWith('item-') && !listingId.startsWith('seed-')) {
+                try { await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'listings', listingId), patchObj); } catch (_) {}
+            }
+        }
+
+        async function deleteListingRecord(listingId) {
+            memoryState.listings = memoryState.listings.filter((item) => item.id !== listingId);
+            notifyLocalSubscribers('listings');
+            if (!useMemoryBackend && db && !listingId.startsWith('item-') && !listingId.startsWith('seed-')) {
+                try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'listings', listingId)); } catch (_) {}
+            }
+        }
+
+        async function createOrderRecord(orderObj) {
+            const id = 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+            memoryState.orders.push({ id, ...orderObj });
+            notifyLocalSubscribers('orders');
+            if (!useMemoryBackend && db) {
+                try {
+                    const docRef = await addDoc(getOrdersColRef(), orderObj);
+                    return docRef.id;
+                } catch (_) {}
+            }
+            return id;
+        }
+
+        async function updateOrderRecord(orderId, patchObj) {
+            memoryState.orders = memoryState.orders.map((ord) => ord.id === orderId ? { ...ord, ...patchObj } : ord);
+            notifyLocalSubscribers('orders');
+            if (!useMemoryBackend && db && !orderId.startsWith('ord-')) {
+                try { await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId), patchObj); } catch (_) {}
+            }
+        }
+
+        async function createMessageRecord(msgObj) {
+            const id = 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+            memoryState.messages.push({ id, ...msgObj });
+            notifyLocalSubscribers('messages');
+            if (!useMemoryBackend && db) {
+                try { await addDoc(getMessagesColRef(), msgObj); } catch (_) {}
+            }
+            return id;
+        }
+
+        function syncOwnerState() {
+            const matchesUid = Boolean(currentUser && ownerUid && currentUser.uid === ownerUid);
+            isOwner = Boolean(adminPasswordUnlocked || (matchesUid && hasAdminPasswordConfigured()));
+            updateRoleUI();
+            renderListings();
+            if (isOwner) {
+                renderAdminInventory();
+                renderAdminOrdersList();
+                if (activeAdminOrderId) renderAdminChat();
+            } else if (!document.getElementById('view-admin')?.classList.contains('hidden')) {
+                switchView('store');
+            }
+            if (currentUser) {
+                renderBuyerOrdersList();
+                if (activeBuyerOrderId) renderBuyerChat();
+            }
+        }
+
+        function updateRoleUI() {
+            const roleBadge = document.getElementById('role-badge');
+            const roleLabel = document.getElementById('role-label');
+            const adminNavBtn = document.getElementById('nav-admin-btn');
+            const adminInboxDot = document.getElementById('admin-inbox-dot');
+            const adminUnlockLabel = document.getElementById('admin-unlock-label');
+            const buyerOrdersBtn = document.getElementById('nav-my-orders-btn');
+            const userSummary = document.getElementById('user-summary');
+            const loginBtn = document.getElementById('login-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            const ownerBanner = document.getElementById('owner-welcome-banner');
+
+            if (isOwner) {
+                if (roleBadge) roleBadge.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                if (roleLabel) roleLabel.textContent = 'OWNER / ADMIN';
+                adminNavBtn?.classList.remove('hidden');
+                if (adminUnlockLabel) adminUnlockLabel.textContent = 'Admin Unlocked';
+                ownerBanner?.classList.remove('hidden');
+            } else {
+                ownerBanner?.classList.add('hidden');
+                adminNavBtn?.classList.add('hidden');
+                adminInboxDot?.classList.add('hidden');
+                if (adminUnlockLabel) adminUnlockLabel.textContent = hasAdminPasswordConfigured() ? 'Admin Login' : 'Setup Admin';
+                if (roleBadge) {
+                    if (currentUser && !currentUser.isAnonymous) {
+                        roleBadge.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                        if (roleLabel) roleLabel.textContent = 'Buyer Account';
+                    } else {
+                        roleBadge.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-800 text-gray-300 border border-gray-700';
+                        if (roleLabel) roleLabel.textContent = 'Guest Buyer';
+                    }
+                }
+            }
+
+            if (currentUser && !currentUser.isAnonymous) {
+                if (userSummary) {
+                    userSummary.classList.remove('hidden');
+                    userSummary.textContent = currentUser.email || currentUser.displayName || 'Signed In';
+                }
+                loginBtn?.classList.add('hidden');
+                logoutBtn?.classList.remove('hidden');
+                buyerOrdersBtn?.classList.remove('hidden');
+            } else {
+                userSummary?.classList.add('hidden');
+                loginBtn?.classList.remove('hidden');
+                logoutBtn?.classList.add('hidden');
+                if (isOwner || orders.length > 0) buyerOrdersBtn?.classList.remove('hidden');
+                else buyerOrdersBtn?.classList.add('hidden');
+            }
+        }
+
+        window.switchView = function (viewName) {
+            if (viewName === 'admin' && !isOwner) {
+                openAdminPasswordModal();
+                return;
+            }
+            ['store', 'my-orders', 'admin'].forEach((v) => {
+                document.getElementById(`view-${v}`)?.classList.add('hidden');
+                const btn = document.getElementById(`nav-${v}-btn`);
+                btn?.classList.remove('bg-amber-500/20', 'text-amber-300', 'border-amber-500/40');
+                btn?.classList.add('text-gray-300', 'border-transparent');
+            });
+            document.getElementById(`view-${viewName}`)?.classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${viewName}-btn`);
+            activeBtn?.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-500/40');
+            activeBtn?.classList.remove('text-gray-300', 'border-transparent');
+
+            if (viewName === 'store') renderListings();
+            if (viewName === 'my-orders') { renderBuyerOrdersList(); renderBuyerChat(); }
+            if (viewName === 'admin') { renderAdminInventory(); renderAdminOrdersList(); renderAdminChat(); }
+        };
+
+        window.setCategory = function (cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach((btn) => {
+                const isSelected = btn.dataset.cat === cat;
+                btn.className = isSelected
+                    ? 'cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-gray-950 whitespace-nowrap transition'
+                    : 'cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-800/80 hover:bg-gray-800 text-gray-300 whitespace-nowrap transition';
+            });
+            renderListings();
+        };
+
+        function getCategoryBadgeStyle(category) {
+            switch (category) {
+                case 'Accounts': return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                case 'Currency': return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                case 'Items': return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+                case 'Boosting': return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+                default: return 'bg-gray-800 text-gray-300 border-gray-700';
+            }
+        }
+
+        function getStatusBadgeStyle(status) {
+            if (status === 'Delivered') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+            if (status === 'Cancelled') return 'bg-red-500/15 text-red-300 border-red-500/30';
+            if (status === 'Disputed') return 'bg-orange-500/15 text-orange-300 border-orange-500/30';
+            return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        }
+
+        function renderListings() {
+            const grid = document.getElementById('listings-grid');
+            const statCount = document.getElementById('stat-listings-count');
+            if (!grid) return;
+
+            const queryText = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const sortBy = document.getElementById('sort-select')?.value || 'newest';
+
+            let filtered = listings.filter((item) => {
+                const catOk = activeCategory === 'All' || item.category === activeCategory;
+                const qOk = !queryText ||
+                    (item.title || '').toLowerCase().includes(queryText) ||
+                    (item.game || '').toLowerCase().includes(queryText) ||
+                    (item.description || '').toLowerCase().includes(queryText);
+                return catOk && qOk;
+            });
+
+            if (sortBy === 'price-asc') filtered.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+            else if (sortBy === 'price-desc') filtered.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+            else filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            if (statCount) statCount.textContent = String(listings.filter((i) => Number(i.stock || 0) > 0).length);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full rounded-2xl bg-[#151822] border border-gray-800 p-10 text-center">
+                        <i class="fa-solid fa-ghost text-3xl text-gray-600 mb-3"></i>
+                        <p class="text-sm font-semibold text-gray-300">No listings match your current filter</p>
+                        <p class="text-xs text-gray-500 mt-1">Try switching categories or clearing your search box.</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((item) => {
+                const stock = Number(item.stock ?? 0);
+                const outOfStock = stock <= 0;
+                const imgSrc = item.imageUrl || `https://placehold.co/640x360/181b24/f59e0b?text=${encodeURIComponent(item.game || 'AJJ HUB')}`;
+                return `
+                    <article class="listing-card rounded-2xl border border-gray-800/90 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video bg-[#0f1117] overflow-hidden border-b border-gray-800/70">
+                                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src='https://placehold.co/640x360/181b24/f59e0b?text=AJJ+MARKET+HUB';" class="w-full h-full object-cover">
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border backdrop-blur-md ${getCategoryBadgeStyle(item.category)}">
+                                    ${escapeHtml(item.category || 'Item')}
+                                </span>
+                                <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-black/70 text-gray-200 border border-gray-700/80 backdrop-blur-md">
+                                    ${escapeHtml(item.game || 'Gaming')}
+                                </span>
+                            </div>
+
+                            <div class="p-4">
+                                <h3 class="font-display font-bold text-base text-white line-clamp-2 leading-snug">${escapeHtml(item.title)}</h3>
+                                <p class="text-xs text-gray-400 mt-1.5 line-clamp-2">${escapeHtml(item.description || 'Verified direct fulfillment from AJJ Market Hub Owner.')}</p>
+                                <div class="mt-3 inline-flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg">
+                                    <i class="fa-solid fa-bolt"></i> ${escapeHtml(item.delivery || 'Instant Delivery')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 pt-3 border-t border-gray-800/80">
+                            <div class="flex items-center justify-between text-xs mb-3">
+                                <span class="text-gray-400">
+                                    Seller: <strong class="text-amber-400">AJJ Market Hub Owner</strong>
+                                    <i class="fa-solid fa-circle-check text-emerald-400 text-[11px]"></i>
+                                </span>
+                                <span class="${outOfStock ? 'text-red-400 font-bold' : 'text-gray-400'}">
+                                    ${outOfStock ? 'Sold Out' : `${stock} in stock`}
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="font-display text-xl font-bold text-white">$${Number(item.price || 0).toFixed(2)}</span>
+                                <button onclick="openCheckoutModal('${item.id}')" ${outOfStock ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-bold transition ${outOfStock ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-400 text-gray-950 shadow-md shadow-amber-500/15'}">
+                                    ${outOfStock ? 'Out of Stock' : 'Buy Now'}
+                                </button>
+                            </div>
+                        </div>
+                    </article>`;
+            }).join('');
+        }
+
+        // Image Upload & Preview
+        document.getElementById('listing-image-file')?.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 800;
+                    const scale = img.width > maxW ? maxW / img.width : 1;
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    uploadedListingImageDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                    const preview = document.getElementById('listing-image-preview');
+                    const wrap = document.getElementById('listing-image-preview-wrap');
+                    if (preview && wrap) {
+                        preview.src = uploadedListingImageDataUrl;
+                        wrap.classList.remove('hidden');
+                    }
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('listing-image-url')?.addEventListener('input', (e) => {
+            const url = e.target.value.trim();
+            const preview = document.getElementById('listing-image-preview');
+            const wrap = document.getElementById('listing-image-preview-wrap');
+            if (!url) {
+                if (!uploadedListingImageDataUrl) wrap?.classList.add('hidden');
+                return;
+            }
+            uploadedListingImageDataUrl = '';
+            if (preview && wrap) {
+                preview.src = url;
+                wrap.classList.remove('hidden');
+            }
+        });
+
+        window.clearListingImage = function () {
+            uploadedListingImageDataUrl = '';
+            const fileInput = document.getElementById('listing-image-file');
+            const urlInput = document.getElementById('listing-image-url');
+            const wrap = document.getElementById('listing-image-preview-wrap');
+            if (fileInput) fileInput.value = '';
+            if (urlInput) urlInput.value = '';
+            wrap?.classList.add('hidden');
+        };
+
+        // Admin Create Listing
+        document.getElementById('create-listing-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isOwner) {
+                openAdminPasswordModal();
+                return;
+            }
+            const title = document.getElementById('listing-title').value.trim();
+            const game = document.getElementById('listing-game').value.trim();
+            const category = document.getElementById('listing-category').value;
+            const price = parseFloat(document.getElementById('listing-price').value);
+            const stock = parseInt(document.getElementById('listing-stock').value, 10);
+            const delivery = document.getElementById('listing-delivery').value.trim() || 'Instant Delivery';
+            const urlVal = document.getElementById('listing-image-url').value.trim();
+            const description = document.getElementById('listing-description').value.trim();
+            const finalImage = uploadedListingImageDataUrl || urlVal || `https://placehold.co/640x360/181b24/f59e0b?text=${encodeURIComponent(game || 'AJJ HUB')}`;
+
+            try {
+                await createListingRecord({
+                    title,
+                    game,
+                    category,
+                    price: isNaN(price) ? 0 : price,
+                    stock: isNaN(stock) ? 0 : stock,
+                    delivery,
+                    imageUrl: finalImage,
+                    description,
+                    createdAt: Date.now()
+                });
+                e.target.reset();
+                clearListingImage();
+                showToast('Listing published to AJJ Market Hub Storefront!', 'success');
+            } catch (err) {
+                showToast('Error creating listing: ' + err.message, 'error');
+            }
+        });
+
+        function renderAdminInventory() {
+            const container = document.getElementById('admin-inventory-list');
+            if (!container) return;
+            if (listings.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-500 text-center py-8">No listings in inventory yet.</p>`;
+                return;
+            }
+            container.innerHTML = listings.map((item) => `
+                <div class="rounded-xl bg-[#0f1117] border border-gray-800 p-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="${escapeHtml(item.imageUrl || 'https://placehold.co/80x80/181b24/f59e0b?text=AJJ')}" alt="" onerror="this.onerror=null;this.src='https://placehold.co/80x80/181b24/f59e0b?text=AJJ';" class="w-12 h-12 rounded-lg object-cover shrink-0 border border-gray-800">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-white truncate">${escapeHtml(item.title)}</p>
+                            <p class="text-xs text-gray-400">${escapeHtml(item.game)} · <span class="text-emerald-400 font-semibold">$${Number(item.price || 0).toFixed(2)}</span></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="adjustStock('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-bold">-</button>
+                        <span class="text-xs font-bold text-amber-300 min-w-[24px] text-center">${Number(item.stock || 0)}</span>
+                        <button onclick="adjustStock('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-bold">+</button>
+                        <button onclick="removeListing('${item.id}')" class="ml-1 px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 text-xs font-semibold">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>`).join('');
+        }
+
+        window.adjustStock = async function (listingId, delta) {
+            const target = listings.find((i) => i.id === listingId);
+            if (!target) return;
+            const nextStock = Math.max(0, Number(target.stock || 0) + delta);
+            await updateListingRecord(listingId, { stock: nextStock });
+            showToast(`Updated stock for "${target.title}" to ${nextStock}`, 'info');
+        };
+
+        window.removeListing = async function (listingId) {
+            await deleteListingRecord(listingId);
+            showToast('Listing removed from store.', 'info');
+        };
+
+        // Checkout Flow + Auto Message to Admin
+        window.openCheckoutModal = function (listingId) {
+            const item = listings.find((i) => i.id === listingId);
+            if (!item || Number(item.stock || 0) <= 0) return;
+            selectedCheckoutItem = item;
+            const qtyInput = document.getElementById('checkout-qty');
+            qtyInput.max = String(item.stock);
+            qtyInput.value = '1';
+            document.getElementById('checkout-ingame-id').value = '';
+            document.getElementById('checkout-note').value = '';
+            document.getElementById('checkout-item-summary').innerHTML = `
+                <div class="flex items-center gap-3">
+                    <img src="${escapeHtml(item.imageUrl || 'https://placehold.co/80x80/181b24/f59e0b?text=AJJ')}" alt="" class="w-12 h-12 rounded-lg object-cover border border-gray-800">
+                    <div>
+                        <p class="text-sm font-bold text-white line-clamp-1">${escapeHtml(item.title)}</p>
+                        <p class="text-xs text-gray-400">${escapeHtml(item.game)} · <span class="text-amber-400 font-semibold">$${Number(item.price || 0).toFixed(2)} each</span> (${item.stock} available)</p>
+                    </div>
+                </div>`;
+            updateCheckoutTotal();
+            document.getElementById('checkout-modal')?.classList.remove('hidden');
+        };
+
+        window.closeCheckoutModal = function () {
+            document.getElementById('checkout-modal')?.classList.add('hidden');
+            selectedCheckoutItem = null;
+        };
+
+        window.updateCheckoutTotal = function () {
+            if (!selectedCheckoutItem) return;
+            const qty = Math.max(1, parseInt(document.getElementById('checkout-qty')?.value || '1', 10));
+            const total = qty * Number(selectedCheckoutItem.price || 0);
+            const el = document.getElementById('checkout-total-price');
+            if (el) el.textContent = `$${total.toFixed(2)}`;
+        };
+
+        document.getElementById('checkout-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!selectedCheckoutItem) return;
+
+            const item = selectedCheckoutItem;
+            const qty = Math.max(1, Math.min(Number(item.stock || 1), parseInt(document.getElementById('checkout-qty').value || '1', 10)));
+            const ingameId = document.getElementById('checkout-ingame-id').value.trim();
+            const note = document.getElementById('checkout-note').value.trim();
+            const totalPrice = qty * Number(item.price || 0);
+            const orderNumber = Math.floor(100000 + Math.random() * 900000);
+            const buyerUid = currentUser?.uid || 'guest-buyer';
+            const buyerName = currentUser?.email || currentUser?.displayName || ingameId || 'Guest Buyer';
+
+            try {
+                const newOrderId = await createOrderRecord({
+                    orderNumber,
+                    listingId: item.id,
+                    itemTitle: item.title,
+                    game: item.game,
+                    quantity: qty,
+                    totalPrice,
+                    ingameId,
+                    note,
+                    buyerUid,
+                    buyerName,
+                    status: 'Paid - Awaiting Delivery',
+                    createdAt: Date.now()
+                });
+
+                await updateListingRecord(item.id, { stock: Math.max(0, Number(item.stock || 0) - qty) });
+
+                const autoAdminMsg = [
+                    `🛒 NEW ORDER #${orderNumber} on AJJ Market Hub`,
+                    `Item: ${item.title} (${item.game})`,
+                    `Qty: ${qty} | Total: $${totalPrice.toFixed(2)}`,
+                    `Buyer: ${buyerName} | In-Game ID: ${ingameId}`,
+                    note ? `Note: ${note}` : 'Note: None'
+                ].join('\n');
+
+                await createMessageRecord({
+                    orderId: newOrderId,
+                    orderNumber,
+                    senderRole: 'system-auto',
+                    senderName: 'AJJ Market Hub System',
+                    text: autoAdminMsg,
+                    createdAt: Date.now()
+                });
+
+                activeBuyerOrderId = newOrderId;
+                if (isOwner) activeAdminOrderId = newOrderId;
+
+                closeCheckoutModal();
+                playOrderChime();
+                showToast(`Order #${orderNumber} placed! Admin has been automatically notified.`, 'success');
+                document.getElementById('nav-my-orders-btn')?.classList.remove('hidden');
+                switchView('my-orders');
+            } catch (err) {
+                showToast('Checkout error: ' + err.message, 'error');
+            }
+        });
+
+        // Buyer Orders & Chat
+        function renderBuyerOrdersList() {
+            const listEl = document.getElementById('buyer-orders-list');
+            if (!listEl) return;
+            const myOrders = isOwner
+                ? orders
+                : orders.filter((o) => currentUser && o.buyerUid === currentUser.uid);
+
+            if (!activeBuyerOrderId && myOrders.length > 0) {
+                activeBuyerOrderId = myOrders[0].id;
+            }
+
+            if (myOrders.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-10">No orders yet. Buy an item from the store to start a chat with the Owner.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = myOrders.map((ord) => {
+                const selected = ord.id === activeBuyerOrderId;
+                return `
+                    <button onclick="selectBuyerOrder('${ord.id}')" class="w-full text-left p-3.5 rounded-xl border transition ${selected ? 'bg-amber-500/15 border-amber-500/40' : 'bg-[#0f1117] border-gray-800 hover:border-gray-700'}">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-xs font-bold text-amber-300">#${ord.orderNumber}</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeStyle(ord.status)}">${escapeHtml(ord.status)}</span>
+                        </div>
+                        <p class="text-sm font-bold text-white truncate">${escapeHtml(ord.itemTitle)}</p>
+                        <p class="text-xs text-gray-400 mt-0.5">Qty: ${ord.quantity} · <span class="text-emerald-400 font-semibold">$${Number(ord.totalPrice || 0).toFixed(2)}</span></p>
+                    </button>`;
+            }).join('');
+        }
+
+        window.selectBuyerOrder = function (orderId) {
+            activeBuyerOrderId = orderId;
+            renderBuyerOrdersList();
+            renderBuyerChat();
+        };
+
+        function renderBuyerChat() {
+            const headerEl = document.getElementById('buyer-chat-header');
+            const msgsEl = document.getElementById('buyer-chat-messages');
+            const inputEl = document.getElementById('buyer-chat-input');
+            const sendBtn = document.getElementById('buyer-chat-send');
+            if (!headerEl || !msgsEl) return;
+
+            const ord = orders.find((o) => o.id === activeBuyerOrderId);
+            if (!ord) {
+                headerEl.innerHTML = `<span class="text-sm text-gray-400">Select an order to view messages</span>`;
+                msgsEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-12">No conversation selected.</p>`;
+                if (inputEl) inputEl.disabled = true;
+                if (sendBtn) sendBtn.disabled = true;
+                return;
+            }
+
+            headerEl.innerHTML = `
+                <div>
+                    <p class="text-sm font-bold text-white">Order #${ord.orderNumber} — ${escapeHtml(ord.itemTitle)}</p>
+                    <p class="text-xs text-gray-400">Seller: AJJ Market Hub Owner · Status: <span class="text-amber-300">${escapeHtml(ord.status)}</span></p>
+                </div>`;
+
+            const thread = messages.filter((m) => m.orderId === ord.id);
+            if (thread.length === 0) {
+                msgsEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-8">No messages yet.</p>`;
+            } else {
+                msgsEl.innerHTML = thread.map((m) => {
+                    const isSystem = m.senderRole === 'system-auto';
+                    const isOwnerMsg = m.senderRole === 'owner';
+                    if (isSystem) {
+                        return `<div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-200 whitespace-pre-line">${escapeHtml(m.text)}<div class="text-[10px] text-amber-400/70 mt-1">${formatTime(m.createdAt)}</div></div>`;
+                    }
+                    return `
+                        <div class="flex flex-col ${isOwnerMsg ? 'items-start' : 'items-end'}">
+                            <span class="text-[11px] text-gray-400 mb-1">${escapeHtml(m.senderName)}</span>
+                            <div class="max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm ${isOwnerMsg ? 'bg-amber-500/20 text-amber-100 border border-amber-500/30' : 'bg-emerald-500/20 text-emerald-100 border border-emerald-500/30'}">
+                                ${escapeHtml(m.text)}
+                            </div>
+                            <span class="text-[10px] text-gray-500 mt-1">${formatTime(m.createdAt)}</span>
+                        </div>`;
+                }).join('');
+                msgsEl.scrollTop = msgsEl.scrollHeight;
+            }
+
+            if (inputEl) inputEl.disabled = false;
+            if (sendBtn) sendBtn.disabled = false;
+        }
+
+        document.getElementById('buyer-chat-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!activeBuyerOrderId) return;
+            const inputEl = document.getElementById('buyer-chat-input');
+            const text = inputEl.value.trim();
+            if (!text) return;
+            const ord = orders.find((o) => o.id === activeBuyerOrderId);
+            await createMessageRecord({
+                orderId: activeBuyerOrderId,
+                orderNumber: ord?.orderNumber || 0,
+                senderRole: isOwner ? 'owner' : 'buyer',
+                senderName: isOwner ? 'AJJ Market Hub Owner' : (currentUser?.email || ord?.buyerName || 'Buyer'),
+                text,
+                createdAt: Date.now()
+            });
+            inputEl.value = '';
+        });
+
+        // Admin Orders Inbox, Chat, Deliver, Cancel & Dispute
+        function renderAdminOrdersList() {
+            const listEl = document.getElementById('admin-orders-list');
+            const countEl = document.getElementById('admin-orders-count');
+            if (!listEl) return;
+            if (countEl) countEl.textContent = String(orders.length);
+
+            if (!activeAdminOrderId && orders.length > 0) {
+                activeAdminOrderId = orders[0].id;
+            }
+
+            if (orders.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-10">No incoming orders yet. When a buyer checks out, an automated order alert appears here.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = orders.map((ord) => {
+                const selected = ord.id === activeAdminOrderId;
+                return `
+                    <button onclick="selectAdminOrder('${ord.id}')" class="w-full text-left p-3.5 rounded-xl border transition ${selected ? 'bg-amber-500/15 border-amber-500/40' : 'bg-[#0f1117] border-gray-800 hover:border-gray-700'}">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-xs font-bold text-amber-300">#${ord.orderNumber} · ${escapeHtml(ord.ingameId || 'Buyer')}</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeStyle(ord.status)}">${escapeHtml(ord.status)}</span>
+                        </div>
+                        <p class="text-sm font-bold text-white truncate">${escapeHtml(ord.itemTitle)}</p>
+                        <div class="flex items-center justify-between text-xs text-gray-400 mt-1">
+                            <span>Qty: ${ord.quantity} · <strong class="text-emerald-400">$${Number(ord.totalPrice || 0).toFixed(2)}</strong></span>
+                            <span>${formatTime(ord.createdAt)}</span>
+                        </div>
+                    </button>`;
+            }).join('');
+        }
+
+        window.selectAdminOrder = function (orderId) {
+            activeAdminOrderId = orderId;
+            renderAdminOrdersList();
+            renderAdminChat();
+        };
+
+        function renderAdminChat() {
+            const headerEl = document.getElementById('admin-chat-header');
+            const msgsEl = document.getElementById('admin-chat-messages');
+            const inputEl = document.getElementById('admin-chat-input');
+            const sendBtn = document.getElementById('admin-chat-send');
+            if (!headerEl || !msgsEl) return;
+
+            const ord = orders.find((o) => o.id === activeAdminOrderId);
+            if (!ord) {
+                headerEl.innerHTML = `<span class="text-sm text-gray-400">Select an incoming order to message buyer or manage status</span>`;
+                msgsEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-12">Automated order alerts appear here when buyers check out.</p>`;
+                if (inputEl) inputEl.disabled = true;
+                if (sendBtn) sendBtn.disabled = true;
+                return;
+            }
+
+            headerEl.innerHTML = `
+                <div>
+                    <p class="text-sm font-bold text-white">Order #${ord.orderNumber} · <span class="text-amber-300">${escapeHtml(ord.status)}</span></p>
+                    <p class="text-xs text-gray-400">Buyer: ${escapeHtml(ord.buyerName)} · In-Game ID: <strong class="text-gray-200">${escapeHtml(ord.ingameId)}</strong></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="markOrderDelivered('${ord.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition">
+                        <i class="fa-solid fa-check mr-1"></i>Deliver
+                    </button>
+                    <button onclick="openOrderActionModal('${ord.id}', 'disputed')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 border border-orange-500/40 transition">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>Dispute
+                    </button>
+                    <button onclick="openOrderActionModal('${ord.id}', 'cancelled')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 transition">
+                        <i class="fa-solid fa-ban mr-1"></i>Cancel
+                    </button>
+                </div>`;
+
+            const thread = messages.filter((m) => m.orderId === ord.id);
+            if (thread.length === 0) {
+                msgsEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-8">No messages yet.</p>`;
+            } else {
+                msgsEl.innerHTML = thread.map((m) => {
+                    const isSystem = m.senderRole === 'system-auto';
+                    const isOwnerMsg = m.senderRole === 'owner';
+                    if (isSystem) {
+                        return `<div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-200 whitespace-pre-line">${escapeHtml(m.text)}<div class="text-[10px] text-amber-400/70 mt-1">${formatTime(m.createdAt)}</div></div>`;
+                    }
+                    return `
+                        <div class="flex flex-col ${isOwnerMsg ? 'items-end' : 'items-start'}">
+                            <span class="text-[11px] text-gray-400 mb-1">${escapeHtml(m.senderName)}</span>
+                            <div class="max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm ${isOwnerMsg ? 'bg-amber-500/20 text-amber-100 border border-amber-500/30' : 'bg-gray-800 text-gray-100 border border-gray-700'}">
+                                ${escapeHtml(m.text)}
+                            </div>
+                            <span class="text-[10px] text-gray-500 mt-1">${formatTime(m.createdAt)}</span>
+                        </div>`;
+                }).join('');
+                msgsEl.scrollTop = msgsEl.scrollHeight;
+            }
+
+            if (inputEl) inputEl.disabled = false;
+            if (sendBtn) sendBtn.disabled = false;
+        }
+
+        document.getElementById('admin-chat-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isOwner || !activeAdminOrderId) return;
+            const inputEl = document.getElementById('admin-chat-input');
+            const text = inputEl.value.trim();
+            if (!text) return;
+            const ord = orders.find((o) => o.id === activeAdminOrderId);
+            await createMessageRecord({
+                orderId: activeAdminOrderId,
+                orderNumber: ord?.orderNumber || 0,
+                senderRole: 'owner',
+                senderName: 'AJJ Market Hub Owner',
+                text,
+                createdAt: Date.now()
+            });
+            inputEl.value = '';
+        });
+
+        window.markOrderDelivered = async function (orderId) {
+            if (!isOwner) return;
+            const ord = orders.find((o) => o.id === orderId);
+            if (!ord) return;
+            await updateOrderRecord(orderId, { status: 'Delivered' });
+            await createMessageRecord({
+                orderId,
+                orderNumber: ord.orderNumber,
+                senderRole: 'system-auto',
+                senderName: 'AJJ Market Hub System',
+                text: `✅ Order #${ord.orderNumber} has been marked as DELIVERED by the Owner.`,
+                createdAt: Date.now()
+            });
+            showToast(`Order #${ord.orderNumber} marked as Delivered.`, 'success');
+        };
+
+        window.openOrderActionModal = function (orderId, actionType) {
+            if (!isOwner) return;
+            pendingOrderAction = { orderId, type: actionType };
+            const titleEl = document.getElementById('order-action-title');
+            const descEl = document.getElementById('order-action-desc');
+            const restoreWrap = document.getElementById('restore-stock-wrap');
+            const confirmBtn = document.getElementById('order-action-confirm-btn');
+            document.getElementById('order-action-reason').value = '';
+
+            if (actionType === 'cancelled') {
+                titleEl.textContent = 'Cancel Order';
+                descEl.textContent = 'This will set the order status to Cancelled and post an automated notice in the chat.';
+                restoreWrap?.classList.remove('hidden');
+                confirmBtn.textContent = 'Confirm Cancellation';
+            } else {
+                titleEl.textContent = 'Flag Order as Disputed';
+                descEl.textContent = 'This will mark the order as Disputed and log your reason in the order chat.';
+                restoreWrap?.classList.add('hidden');
+                confirmBtn.textContent = 'Flag as Disputed';
+            }
+            document.getElementById('order-action-modal')?.classList.remove('hidden');
+        };
+
+        window.closeOrderActionModal = function () {
+            document.getElementById('order-action-modal')?.classList.add('hidden');
+            pendingOrderAction = null;
+        };
+
+        document.getElementById('order-action-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isOwner || !pendingOrderAction) return;
+            const { orderId, type } = pendingOrderAction;
+            const reason = document.getElementById('order-action-reason').value.trim();
+            const restoreStock = document.getElementById('order-restore-stock')?.checked;
+            const ord = orders.find((o) => o.id === orderId);
+            if (!ord) return;
+
+            if (type === 'cancelled') {
+                await updateOrderRecord(orderId, { status: 'Cancelled', cancelReason: reason });
+                if (restoreStock && ord.listingId) {
+                    const listing = listings.find((l) => l.id === ord.listingId);
+                    if (listing) {
+                        await updateListingRecord(listing.id, { stock: Number(listing.stock || 0) + Number(ord.quantity || 1) });
+                    }
+                }
+                await createMessageRecord({
+                    orderId,
+                    orderNumber: ord.orderNumber,
+                    senderRole: 'system-auto',
+                    senderName: 'AJJ Market Hub System',
+                    text: `❌ Order #${ord.orderNumber} was CANCELLED by the Owner.\nReason: ${reason}${restoreStock ? '\nInventory stock was restored.' : ''}`,
+                    createdAt: Date.now()
+                });
+                showToast(`Order #${ord.orderNumber} cancelled.`, 'info');
+            } else {
+                await updateOrderRecord(orderId, { status: 'Disputed', disputeReason: reason });
+                await createMessageRecord({
+                    orderId,
+                    orderNumber: ord.orderNumber,
+                    senderRole: 'system-auto',
+                    senderName: 'AJJ Market Hub System',
+                    text: `⚠️ Order #${ord.orderNumber} was marked as DISPUTED by the Owner.\nReason: ${reason}`,
+                    createdAt: Date.now()
+                });
+                showToast(`Order #${ord.orderNumber} marked as Disputed.`, 'info');
+            }
+            closeOrderActionModal();
+        });
+
+        // Admin Password Login / Create
+        document.getElementById('admin-password-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const pwInput = document.getElementById('admin-password-input');
+            const confirmInput = document.getElementById('admin-confirm-password-input');
+            const errEl = document.getElementById('admin-pw-error');
+            const pw = pwInput.value;
+
+            const showErr = (msg) => {
+                if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+            };
+
+            if (!hasAdminPasswordConfigured()) {
+                const confirmPw = confirmInput?.value || '';
+                if (pw.length < 4) { showErr('Password must be at least 4 characters.'); return; }
+                if (pw !== confirmPw) { showErr('Passwords do not match.'); return; }
+                const newHash = await hashPassword(pw);
+                const payload = {
+                    ownerPasswordHash: newHash,
+                    ownerUid: currentUser?.uid || ownerUid || 'owner-ajj',
+                    ownerEmail: currentUser?.email || ownerEmail || ''
+                };
+                await saveStoreConfig(payload);
+                ownerPasswordHash = newHash;
+                ownerUid = payload.ownerUid;
+                ownerEmail = payload.ownerEmail;
+                adminPasswordUnlocked = true;
+                isOwner = true;
+                closeAdminPasswordModal();
+                syncOwnerState();
+                switchView('admin');
+                showToast('Owner Admin Password created! Welcome to AJJ Market Hub.', 'success');
+            } else {
+                const inputHash = await hashPassword(pw);
+                if (inputHash !== ownerPasswordHash) {
+                    showErr('Incorrect Admin Password.');
+                    return;
+                }
+                adminPasswordUnlocked = true;
+                isOwner = true;
+                if (!ownerUid && currentUser?.uid) {
+                    await saveStoreConfig({ ownerUid: currentUser.uid, ownerEmail: currentUser.email || '' });
+                }
+                closeAdminPasswordModal();
+                syncOwnerState();
+                switchView('admin');
+                showToast('Admin unlocked!', 'success');
+            }
+        });
+
+        // Buyer Auth Handlers
+        document.getElementById('email-auth-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const pass = document.getElementById('auth-password').value;
+            const errEl = document.getElementById('auth-error');
+
+            if (useMemoryBackend || !auth) {
+                currentUser = { uid: 'buyer-' + btoa(email).slice(0, 12), email, displayName: email.split('@')[0], isAnonymous: false };
+                closeAuthModal();
+                syncOwnerState();
+                showToast(`Signed in as ${email}`, 'success');
+                return;
+            }
+
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                closeAuthModal();
+                showToast('Signed in successfully!', 'success');
+            } catch (signInErr) {
+                if (signInErr.code === 'auth/user-not-found' || signInErr.code === 'auth/invalid-credential') {
+                    try {
+                        await createUserWithEmailAndPassword(auth, email, pass);
+                        closeAuthModal();
+                        showToast('Buyer account created!', 'success');
+                    } catch (createErr) {
+                        if (errEl) { errEl.textContent = createErr.message; errEl.classList.remove('hidden'); }
+                    }
+                } else if (errEl) {
+                    errEl.textContent = signInErr.message;
+                    errEl.classList.remove('hidden');
+                }
+            }
+        });
+
+        document.getElementById('google-signin-btn')?.addEventListener('click', async () => {
+            const errEl = document.getElementById('auth-error');
+            if (useMemoryBackend || !auth) {
+                currentUser = { uid: 'google-buyer-demo', email: 'buyer@ajjhub.local', displayName: 'Google Buyer', isAnonymous: false };
+                closeAuthModal();
+                syncOwnerState();
+                showToast('Signed in with Google!', 'success');
+                return;
+            }
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+                closeAuthModal();
+                showToast('Signed in with Google!', 'success');
+            } catch (err) {
+                if (errEl) { errEl.textContent = err.message; errEl.classList.remove('hidden'); }
+            }
+        });
+
+        window.handleLogout = async function () {
+            adminPasswordUnlocked = false;
+            isOwner = false;
+            if (!useMemoryBackend && auth) {
+                try {
+                    await signOut(auth);
+                    await signInAnonymously(auth);
+                } catch (_) {}
+            } else {
+                currentUser = { uid: 'guest-' + Math.random().toString(36).slice(2, 9), email: '', displayName: 'Guest Buyer', isAnonymous: true };
+            }
+            syncOwnerState();
+            switchView('store');
+            showToast('Logged out.', 'info');
+        };
+
+        function startRealtimeSubscriptions() {
+            const applyConfigData = (data) => {
+                if (!data) return;
+                ownerUid = data.ownerUid || null;
+                ownerEmail = data.ownerEmail || null;
+                ownerPasswordHash = data.ownerPasswordHash || null;
+                syncOwnerState();
+            };
+
+            const applyListingsData = (items) => {
+                listings = items.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderListings();
+                if (isOwner) renderAdminInventory();
+            };
+
+            const applyOrdersData = (orderItems) => {
+                orders = orderItems.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                const currentIds = new Set(orders.map((o) => o.id));
+                if (hasLoadedOrdersOnce) {
+                    const newlyArrived = orders.filter((o) => !knownOrderIds.has(o.id));
+                    if (newlyArrived.length > 0 && isOwner) {
+                        playOrderChime();
+                        newlyArrived.forEach((ord) => {
+                            showToast(`New Order #${ord.orderNumber}: ${ord.itemTitle} ($${Number(ord.totalPrice || 0).toFixed(2)})`, 'success');
+                        });
+                    }
+                }
+                knownOrderIds = currentIds;
+                hasLoadedOrdersOnce = true;
+
+                const adminDot = document.getElementById('admin-inbox-dot');
+                if (adminDot) {
+                    const hasActiveOrder = orders.some((o) => o.status === 'Paid - Awaiting Delivery' || o.status === 'Disputed');
+                    if (isOwner && hasActiveOrder) adminDot.classList.remove('hidden');
+                    else adminDot.classList.add('hidden');
+                }
+
+                renderBuyerOrdersList();
+                if (isOwner) renderAdminOrdersList();
+            };
+
+            const applyMessagesData = (msgItems) => {
+                messages = msgItems.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                if (activeBuyerOrderId) renderBuyerChat();
+                if (isOwner && activeAdminOrderId) renderAdminChat();
+            };
+
+            subscriberListeners.config.add(() => applyConfigData(memoryState.config));
+            subscriberListeners.listings.add(() => applyListingsData(memoryState.listings));
+            subscriberListeners.orders.add(() => applyOrdersData(memoryState.orders));
+            subscriberListeners.messages.add(() => applyMessagesData(memoryState.messages));
+
+            if (useMemoryBackend || !db) {
+                useMemoryBackend = true;
+                if (memoryState.listings.length === 0) {
+                    memoryState.listings = SAMPLE_LISTINGS.map((x) => ({ ...x }));
+                }
+                applyConfigData(memoryState.config);
+                applyListingsData(memoryState.listings);
+                applyOrdersData(memoryState.orders);
+                applyMessagesData(memoryState.messages);
+                return;
+            }
+
+            try {
+                onSnapshot(getConfigDocRef(), (snap) => {
+                    if (snap.exists()) {
+                        memoryState.config = { ...memoryState.config, ...snap.data() };
+                        applyConfigData(memoryState.config);
+                    }
+                }, () => applyConfigData(memoryState.config));
+
+                let seededOnce = false;
+                onSnapshot(getListingsColRef(), async (snap) => {
+                    if (snap.empty && !seededOnce) {
+                        seededOnce = true;
+                        for (const sample of SAMPLE_LISTINGS) {
+                            const { id: _ignore, ...payload } = sample;
+                            await createListingRecord(payload);
+                        }
+                        return;
+                    }
+                    const list = [];
+                    snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+                    memoryState.listings = list;
+                    applyListingsData(list);
+                }, () => {
+                    if (memoryState.listings.length === 0) memoryState.listings = SAMPLE_LISTINGS.map((x) => ({ ...x }));
+                    applyListingsData(memoryState.listings);
+                });
+
+                onSnapshot(getOrdersColRef(), (snap) => {
+                    const list = [];
+                    snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+                    memoryState.orders = list;
+                    applyOrdersData(list);
+                }, () => applyOrdersData(memoryState.orders));
+
+                onSnapshot(getMessagesColRef(), (snap) => {
+                    const list = [];
+                    snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+                    memoryState.messages = list;
+                    applyMessagesData(list);
+                }, () => applyMessagesData(memoryState.messages));
+            } catch (_) {
+                useMemoryBackend = true;
+                if (memoryState.listings.length === 0) memoryState.listings = SAMPLE_LISTINGS.map((x) => ({ ...x }));
+                applyConfigData(memoryState.config);
+                applyListingsData(memoryState.listings);
+                applyOrdersData(memoryState.orders);
+                applyMessagesData(memoryState.messages);
+            }
+        }
+
+        async function initApp() {
+            try {
+                let parsedConfig = null;
+                if (firebaseConfigRaw && firebaseConfigRaw.trim() !== '' && firebaseConfigRaw.trim() !== '{}') {
+                    parsedConfig = JSON.parse(firebaseConfigRaw);
+                }
+                if (parsedConfig && parsedConfig.apiKey && parsedConfig.projectId) {
+                    app = initializeApp(parsedConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    if (initialAuthToken) await signInWithCustomToken(auth, initialAuthToken);
+                    else await signInAnonymously(auth);
+                    onAuthStateChanged(auth, (user) => {
+                        currentUser = user || null;
+                        syncOwnerState();
+                    });
+                } else {
+                    useMemoryBackend = true;
+                    currentUser = { uid: 'guest-' + Math.random().toString(36).slice(2, 9), email: '', displayName: 'Guest Buyer', isAnonymous: true };
+                }
+            } catch (_) {
+                useMemoryBackend = true;
+                currentUser = { uid: 'guest-' + Math.random().toString(36).slice(2, 9), email: '', displayName: 'Guest Buyer', isAnonymous: true };
+            }
+
+            syncOwnerState();
+            startRealtimeSubscriptions();
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
