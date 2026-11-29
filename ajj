@@ -557,8 +557,35 @@
             messages: new Set()
         };
         let useMemoryBackend = false;
+        const LOCAL_STORAGE_KEY = 'ajj_market_hub_vercel_v1';
+
+        function loadPersistedState() {
+            try {
+                const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    if (parsed.config) memoryState.config = { ...memoryState.config, ...parsed.config };
+                    if (Array.isArray(parsed.listings)) memoryState.listings = parsed.listings;
+                    if (Array.isArray(parsed.orders)) memoryState.orders = parsed.orders;
+                    if (Array.isArray(parsed.messages)) memoryState.messages = parsed.messages;
+                }
+            } catch (_) {}
+        }
+
+        function persistStateToLocal() {
+            try {
+                window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+                    config: memoryState.config,
+                    listings: memoryState.listings,
+                    orders: memoryState.orders,
+                    messages: memoryState.messages
+                }));
+            } catch (_) {}
+        }
 
         function notifyLocalSubscribers(channel) {
+            persistStateToLocal();
             subscriberListeners[channel]?.forEach((fn) => {
                 try { fn(); } catch (err) { console.error(err); }
             });
@@ -624,61 +651,62 @@
         let ownerPasswordHash = null;
         let listings = [];
         let orders = [];
-        let messages = [];
-        let activeCategory = 'All';
-        let activeBuyerOrderId = null;
-        let activeAdminOrderId = null;
-        let selectedCheckoutItem = null;
-        let pendingOrderAction = null;
-        let uploadedListingImageDataUrl = '';
-        let knownOrderIds = new Set();
-        let hasLoadedOrdersOnce = false;
-        let audioCtx = null;
+        window.openAdminPasswordModal = function () {
+            const modal = document.getElementById('admin-password-modal');
+            const titleEl = document.getElementById('admin-pw-modal-title');
+            const descEl = document.getElementById('admin-pw-modal-desc');
+            const setupHint = document.getElementById('admin-setup-hint');
+            const confirmWrap = document.getElementById('admin-confirm-pw-wrap');
+            const submitLabel = document.getElementById('admin-pw-submit-label');
+            const errEl = document.getElementById('admin-pw-error');
+            const pwInput = document.getElementById('admin-password-input');
+            const confirmInput = document.getElementById('admin-confirm-password-input');
 
-        function playOrderChime() {
-            try {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextClass) return;
-                if (!audioCtx) audioCtx = new AudioContextClass();
-                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-                const now = audioCtx.currentTime;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(660, now);
-                osc.frequency.setValueAtTime(880, now + 0.12);
-                gain.gain.setValueAtTime(0.08, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start(now);
-                osc.stop(now + 0.36);
-            } catch (_) {}
-        }
+            if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+            if (pwInput) pwInput.value = '';
+            if (confirmInput) confirmInput.value = '';
 
-        async function hashPassword(plainText) {
-            if (window.crypto && window.crypto.subtle) {
-                const encoder = new TextEncoder();
-                const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoder.encode(plainText));
-                return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, '0')).join('');
+            if (!hasAdminPasswordConfigured()) {
+                if (titleEl) titleEl.textContent = 'Set Up Owner Password';
+                if (descEl) descEl.textContent = 'Create your master Admin Password for AJJ Market Hub.';
+                setupHint?.classList.remove('hidden');
+                confirmWrap?.classList.remove('hidden');
+                if (confirmInput) confirmInput.required = true;
+                if (submitLabel) submitLabel.textContent = 'Set Owner Password';
+            } else {
+                if (titleEl) titleEl.textContent = 'Owner / Admin Login';
+                if (descEl) descEl.textContent = 'Enter your secret Admin Password to unlock store management & live orders.';
+                setupHint?.classList.add('hidden');
+                confirmWrap?.classList.add('hidden');
+                if (confirmInput) confirmInput.required = false;
+                if (submitLabel) submitLabel.textContent = 'Unlock Admin Panel';
             }
-            let h = 2166136261;
-            for (let i = 0; i < plainText.length; i++) {
-                h ^= plainText.charCodeAt(i);
-                h = Math.imul(h, 16777619);
-            }
-            return 'fnv1a-' + (h >>> 0).toString(16);
-        }
 
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            const palette = {
-                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-                error: 'bg-red-950/95 border-red-500/50 text-red-200',
-                info: 'bg-[#181b24]/95 border-amber-500/40 text-gray-100'
-            };
+            modal?.classList.remove('hidden');
+            setTimeout(() => pwInput?.focus(), 50);
+        };
+
+        window.closeAdminPasswordModal = function () {
+            document.getElementById('admin-password-modal')?.classList.add('hidden');
+        };
+
+        window.lockAdminSession = function () {
+            adminPasswordUnlocked = false;
+            isOwner = false;
+            syncOwnerState();
+            switchView('store');
+            showToast('Admin session locked.', 'info');
+        };
+
+        window.openAuthModal = function () {
+            const errEl = document.getElementById('auth-error');
+            if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+            document.getElementById('auth-modal')?.classList.remove('hidden');
+        };
+
+        window.closeAuthModal = function () {
+            document.getElementById('auth-modal')?.classList.add('hidden');
+        };
             const icon = {
                 success: 'fa-circle-check text-emerald-400',
                 error: 'fa-circle-exclamation text-red-400',
@@ -1686,8 +1714,10 @@
 
             if (useMemoryBackend || !db) {
                 useMemoryBackend = true;
+                loadPersistedState();
                 if (memoryState.listings.length === 0) {
                     memoryState.listings = SAMPLE_LISTINGS.map((x) => ({ ...x }));
+                    persistStateToLocal();
                 }
                 applyConfigData(memoryState.config);
                 applyListingsData(memoryState.listings);
@@ -1747,6 +1777,41 @@
         }
 
         async function initApp() {
+            try {
+                let parsedConfig = null;
+                if (firebaseConfigRaw && firebaseConfigRaw.trim() !== '' && firebaseConfigRaw.trim() !== '{}') {
+                    parsedConfig = JSON.parse(firebaseConfigRaw);
+                }
+                if (parsedConfig && parsedConfig.apiKey && parsedConfig.projectId) {
+                    app = initializeApp(parsedConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    if (initialAuthToken) await signInWithCustomToken(auth, initialAuthToken);
+                    else await signInAnonymously(auth);
+                    onAuthStateChanged(auth, (user) => {
+                        currentUser = user || null;
+                        syncOwnerState();
+                    });
+                } else {
+                    useMemoryBackend = true;
+                    currentUser = { uid: 'guest-' + Math.random().toString(36).slice(2, 9), email: '', displayName: 'Guest Buyer', isAnonymous: true };
+                }
+            } catch (_) {
+                useMemoryBackend = true;
+                loadPersistedState();
+                if (memoryState.listings.length === 0) {
+                    memoryState.listings = SAMPLE_LISTINGS.map((x) => ({ ...x }));
+                    persistStateToLocal();
+                }
+                applyConfigData(memoryState.config);
+                applyListingsData(memoryState.listings);
+                applyOrdersData(memoryState.orders);
+                applyMessagesData(memoryState.messages);
+            }
+        }
+
+        async function initApp() {
+            loadPersistedState();
             try {
                 let parsedConfig = null;
                 if (firebaseConfigRaw && firebaseConfigRaw.trim() !== '' && firebaseConfigRaw.trim() !== '{}') {
